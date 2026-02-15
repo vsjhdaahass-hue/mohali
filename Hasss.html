@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حصالة - سجل المودعين المتكامل</title>
+    <style>
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            width: 95%;
+            max-width: 1100px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            position: relative;
+            padding-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h1::after {
+            content: "💰";
+            font-size: 1.2em;
+            margin-right: 10px;
+            -webkit-text-fill-color: initial;
+        }
+        
+        .input-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231,76,60,0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52,152,219,0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+        }
+        
+        .search-section {
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%23667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 15px center;
+            padding-right: 45px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tbody tr {
+            transition: background-color 0.3s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(231,76,60,0.3);
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            font-size: 1.1em;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .summary-item span {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .notes-cell {
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .no-records::before {
+            content: "📭";
+            display: block;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>حصالة</h1>
+        
+        <!-- نموذج الإدخال المتكامل -->
+        <div class="input-section">
+            <div class="input-group">
+                <label>💰 المبلغ (بالدينار)</label>
+                <input type="number" id="amount" placeholder="أدخل المبلغ" min="0" step="0.001">
+            </div>
+            
+            <div class="input-group">
+                <label>📅 التاريخ</label>
+                <input type="date" id="date">
+            </div>
+            
+            <div class="input-group">
+                <label>👤 اسم المودع</label>
+                <input type="text" id="depositor" placeholder="أدخل الاسم">
+            </div>
+            
+            <div class="input-group">
+                <label>📝 ملاحظات</label>
+                <input type="text" id="notes" placeholder="اختياري">
+            </div>
+        </div>
+        
+        <!-- أزرار التحكم -->
+        <div class="button-group">
+            <button class="btn-primary" onclick="addRecord()">➕ إضافة إيداع</button>
+            <button class="btn-info" onclick="exportToExcel()">📥 تصدير Excel</button>
+            <button class="btn-danger" onclick="clearAllRecords()">🗑️ مسح الكل</button>
+        </div>
+        
+        <!-- مربع البحث -->
+        <div class="search-section">
+            <input type="text" id="search" class="search-box" placeholder="🔍 ابحث باسم المودع..." onkeyup="searchRecords()">
+        </div>
+        
+        <!-- الجدول -->
+        <div class="table-container">
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>المبلغ</th>
+                        <th>التاريخ</th>
+                        <th>اسم المودع</th>
+                        <th>ملاحظات</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- سيتم إضافة البيانات هنا عبر JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- الإحصائيات -->
+        <div class="summary">
+            <div class="summary-item">
+                💰 إجمالي المبالغ:<br>
+                <span id="totalAmount">0.000</span> د.ك
+            </div>
+            <div class="summary-item">
+                📊 عدد الإيداعات:<br>
+                <span id="totalCount">0</span>
+            </div>
+            <div class="summary-item">
+                📈 متوسط الإيداع:<br>
+                <span id="averageAmount">0.000</span> د.ك
+            </div>
+            <div class="summary-item">
+                🏆 أكبر مودع:<br>
+                <span id="topDepositor">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة لتخزين السجلات
+        let records = [];
+        let filteredRecords = [];
+        
+        // تحميل البيانات من localStorage إذا وجدت
+        if (localStorage.getItem('records')) {
+            records = JSON.parse(localStorage.getItem('records'));
+            filteredRecords = [...records];
+            displayRecords();
+        }
+        
+        // دالة إضافة سجل جديد
+        function addRecord() {
+            const amount = document.getElementById('amount').value;
+            const date = document.getElementById('date').value;
+            const depositor = document.getElementById('depositor').value;
+            const notes = document.getElementById('notes').value;
+            
+            // التحقق من إدخال الحقول الإجبارية
+            if (!amount || !date || !depositor) {
+                alert('❌ الرجاء ملء جميع الحقول الإجبارية (المبلغ، التاريخ، اسم المودع)');
+                return;
+            }
+            
+            // إضافة السجل إلى المصفوفة
+            records.push({
+                amount: parseFloat(amount),
+                date: date,
+                depositor: depositor,
+                notes: notes || '-'
+            });
+            
+            // حفظ في localStorage
+            localStorage.setItem('records', JSON.stringify(records));
+            
+            // تحديث البحث والجدول
+            filteredRecords = [...records];
+            displayRecords();
+            
+            // مسح الحقول
+            document.getElementById('amount').value = '';
+            document.getElementById('date').value = '';
+            document.getElementById('depositor').value = '';
+            document.getElementById('notes').value = '';
+            
+            // تعيين تاريخ اليوم
+            setTodayDate();
+            
+            // التركيز على حقل المبلغ
+            document.getElementById('amount').focus();
+            
+            // رسالة نجاح
+            showNotification('✅ تمت الإضافة بنجاح');
+        }
+        
+        // دالة عرض السجلات في الجدول
+        function displayRecords() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-records">لا توجد سجلات</td></tr>';
+                updateStatistics();
+                return;
+            }
+            
+            let total = 0;
+            
+            filteredRecords.forEach((record, index) => {
+                total += record.amount;
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td style="font-weight: bold; color: #27ae60;">${record.amount.toFixed(3)} د.ك</td>
+                    <td>${record.date}</td>
+                    <td style="font-weight: 600;">${record.depositor}</td>
+                    <td class="notes-cell" title="${record.notes}">${record.notes}</td>
+                    <td>
+                        <button class="action-btn" onclick="deleteRecord('${index}')">🗑️ حذف</button>
+                    </td>
+                `;
+            });
+            
+            updateStatistics();
+        }
+        
+        // دالة تحديث الإحصائيات
+        function updateStatistics() {
+            const total = filteredRecords.reduce((sum, r) => sum + r.amount, 0);
+            const count = filteredRecords.length;
+            const average = count > 0 ? total / count : 0;
+            
+            // إيجاد أكبر مودع
+            let topDepositor = '-';
+            if (count > 0) {
+                const depositorTotals = {};
+                filteredRecords.forEach(r => {
+                    depositorTotals[r.depositor] = (depositorTotals[r.depositor] || 0) + r.amount;
+                });
+                
+                let maxAmount = 0;
+                for (let [name, amount] of Object.entries(depositorTotals)) {
+                    if (amount > maxAmount) {
+                        maxAmount = amount;
+                        topDepositor = `${name} (${amount.toFixed(3)} د.ك)`;
+                    }
+                }
+            }
+            
+            document.getElementById('totalAmount').textContent = total.toFixed(3);
+            document.getElementById('totalCount').textContent = count;
+            document.getElementById('averageAmount').textContent = average.toFixed(3);
+            document.getElementById('topDepositor').textContent = topDepositor;
+        }
+        
+        // دالة حذف سجل
+        function deleteRecord(index) {
+            if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
+                const actualIndex = records.findIndex(r => 
+                    r.amount === filteredRecords[index].amount && 
+                    r.date === filteredRecords[index].date && 
+                    r.depositor === filteredRecords[index].depositor
+                );
+                
+                if (actualIndex !== -1) {
+                    records.splice(actualIndex, 1);
+                    localStorage.setItem('records', JSON.stringify(records));
+                    filteredRecords = [...records];
+                    displayRecords();
+                    showNotification('✅ تم الحذف بنجاح');
+                }
+            }
+        }
+        
+        // دالة مسح الكل
+        function clearAllRecords() {
+            if (confirm('⚠️ هل أنت متأكد من حذف جميع السجلات؟ لا يمكن التراجع عن هذا الإجراء')) {
+                records = [];
+                filteredRecords = [];
+                localStorage.removeItem('records');
+                displayRecords();
+                showNotification('🗑️ تم مسح جميع السجلات');
+            }
+        }
+        
+        // دالة البحث
+        function searchRecords() {
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredRecords = [...records];
+            } else {
+                filteredRecords = records.filter(r => 
+                    r.depositor.toLowerCase().includes(searchTerm) ||
+                    r.notes.toLowerCase().includes(searchTerm) ||
+                    r.date.includes(searchTerm)
+                );
+            }
+            
+            displayRecords();
+        }
+        
+        // دالة تصدير إلى Excel
+        function exportToExcel() {
+            if (records.length === 0) {
+                alert('❌ لا توجد بيانات للتصدير');
+                return;
+            }
+            
+            let csv = "المبلغ,التاريخ,اسم المودع,ملاحظات\n";
+            records.forEach(r => {
+                csv += `${r.amount},${r.date},${r.depositor},${r.notes}\n`;
+            });
+            
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `حصالة_${new Date().toLocaleDateString()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('📥 تم تصدير البيانات بنجاح');
+        }
+        
+        // دالة تعيين تاريخ اليوم
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        }
+        
+        // دالة إظهار إشعار مؤقت
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 50px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideDown 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // إضافة حركات CSS للإشعارات
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from {
+                    top: -100px;
+                    opacity: 0;
+                }
+                to {
+                    top: 20px;
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideUp {
+                from {
+                    top: 20px;
+                    opacity: 1;
+                }
+                to {
+                    top: -100px;
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // التهيئة عند تحميل الصفحة
+        window.onload = function() {
+            setTodayDate();
+            
+            // إضافة بيانات تجريبية إذا كان الجدول فارغاً (اختياري)
+            if (records.length === 0) {
+                // يمكنك إضافة بيانات تجريبية للعرض
+                const demo = confirm('هل تريد إضافة بيانات تجريبية للعرض؟');
+                if (demo) {
+                    records.push(
+                        {amount: 150.500, date: '2024-01-15', depositor: 'أحمد محمد', notes: 'إيداع نقدي'},
+                        {amount: 75.250, date: '2024-01-16', depositor: 'فاطمة علي', notes: 'شيك بنكي'},
+                        {amount: 200.000, date: '2024-01-16', depositor: 'محمد حسن', notes: 'تحويل بنكي'},
+                        {amount: 50.750, date: '2024-01-17', depositor: 'سارة أحمد', notes: 'نقدي'}
+                    );
+                    filteredRecords = [...records];
+                    localStorage.setItem('records', JSON.stringify(records));
+                    displayRecords();
+                }
+            }
+            
+            // دعم الإدخال بالضغط على Enter
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.target.classList.contains('search-box')) {
+                    addRecord();
+                }
+            });
+        };
+    </script>
+</body>
+</html>

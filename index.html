@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حصالة - عرض الجدول</title>
+    <style>
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            width: 95%;
+            max-width: 1000px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            position: relative;
+            padding-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h1::after {
+            content: "💰";
+            font-size: 1.2em;
+            margin-right: 10px;
+            -webkit-text-fill-color: initial;
+        }
+        
+        .date-info {
+            text-align: left;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.9em;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tbody tr {
+            transition: background-color 0.3s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .amount-cell {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .notes-cell {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #7f8c8d;
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            font-size: 1.1em;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .summary-item span {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.3em;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .no-records {
+            text-align: center;
+            padding: 60px;
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        
+        .no-records::before {
+            content: "📭";
+            display: block;
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .refresh-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .summary {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #95a5a6;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>حصالة - جدول الإيداعات</h1>
+        
+        <!-- معلومات التحديث -->
+        <div class="date-info">
+            آخر تحديث: <span id="lastUpdate">جاري التحميل...</span>
+        </div>
+        
+        <!-- الجدول -->
+        <div class="table-container">
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>المبلغ</th>
+                        <th>التاريخ</th>
+                        <th>اسم المودع</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="4" class="no-records">لا توجد بيانات</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ملخص سريع -->
+        <div class="summary">
+            <div class="summary-item">
+                إجمالي المبالغ
+                <span id="totalAmount">0.000</span>
+                <small style="display: block; color: #666; font-size: 0.8rem;">دينار كويتي</small>
+            </div>
+            <div class="summary-item">
+                عدد الإيداعات
+                <span id="totalCount">0</span>
+                <small style="display: block; color: #666; font-size: 0.8rem;">إيداع</small>
+            </div>
+            <div class="summary-item">
+                متوسط المبلغ
+                <span id="averageAmount">0.000</span>
+                <small style="display: block; color: #666; font-size: 0.8rem;">دينار كويتي</small>
+            </div>
+        </div>
+        
+        <!-- زر تحديث يدوي -->
+        <button class="refresh-btn" onclick="loadRecords()">🔄 تحديث الجدول</button>
+        
+        <div class="footer">
+            يتم التحديث تلقائياً كل 30 ثانية
+        </div>
+    </div>
+
+    <script>
+        // دالة تحميل وعرض السجلات
+        function loadRecords() {
+            // تحديث وقت آخر تحديث
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleString('ar-KW');
+            
+            // جلب البيانات من localStorage
+            let records = [];
+            if (localStorage.getItem('records')) {
+                records = JSON.parse(localStorage.getItem('records'));
+            }
+            
+            const tbody = document.getElementById('tableBody');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-records">لا توجد إيداعات حالياً</td></tr>';
+                updateSummary([]);
+                return;
+            }
+            
+            // عرض البيانات في الجدول
+            tbody.innerHTML = '';
+            records.forEach(record => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="amount-cell">${record.amount.toFixed(3)} د.ك</td>
+                    <td>${record.date}</td>
+                    <td style="font-weight: 600;">${record.depositor}</td>
+                    <td class="notes-cell" title="${record.notes || 'لا توجد ملاحظات'}">${record.notes || '-'}</td>
+                `;
+            });
+            
+            // تحديث الملخص
+            updateSummary(records);
+        }
+        
+        // دالة تحديث الملخص
+        function updateSummary(records) {
+            const total = records.reduce((sum, r) => sum + r.amount, 0);
+            const count = records.length;
+            const average = count > 0 ? total / count : 0;
+            
+            document.getElementById('totalAmount').textContent = total.toFixed(3);
+            document.getElementById('totalCount').textContent = count;
+            document.getElementById('averageAmount').textContent = average.toFixed(3);
+        }
+        
+        // تحميل البيانات عند فتح الصفحة
+        window.onload = function() {
+            loadRecords();
+            
+            // تحديث تلقائي كل 30 ثانية
+            setInterval(loadRecords, 30000);
+            
+            // الاستماع للتغييرات في localStorage (إذا تم التحديث من نافذة أخرى)
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'records') {
+                    loadRecords();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
